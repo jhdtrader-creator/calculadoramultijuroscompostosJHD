@@ -1,13 +1,14 @@
 {
-  "name": "GESTOR AUTOMATIZADO JHD DE MULTIJUROS COMPOSTOS",
-  "short_name": "Gestor JHD",
-  "description": "Desenvolvido por: JHD Trader\u2019$ School",
-  "start_url": "./index.html",
+  "name": "Gestor Inteligente de Lucros - JHD Power",
+  "short_name": "JHD Power",
+  "description": "Gestor Inteligente de Lucros com Recuperador de Perdas - JHD Trader's School",
+  "lang": "pt-BR",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "lang": "pt-BR",
+  "orientation": "any",
+  "background_color": "#07111f",
+  "theme_color": "#0a2a52",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -22,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
