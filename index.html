@@ -121,6 +121,7 @@ input[data-pk]{height:34px;cursor:pointer;caret-color:transparent;text-align:cen
 .cfa{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .cfi{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln)}.cfi:first-child{border-top:0}
 .cfm{min-width:0;flex:1 1 180px}.cfm b{display:block;word-break:break-word}.cfm small{display:block;line-height:1.5}
+#nv{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:460px;z-index:70;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);color:var(--tx);border:1px solid var(--au);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.45)}#nv button{flex:none}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90vw;background:var(--card);color:var(--tx);border:1px solid var(--au);border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -138,6 +139,7 @@ input[data-pk]{height:34px;cursor:pointer;caret-color:transparent;text-align:cen
 const $=s=>document.querySelector(s);
 const APP='GESTOR INTELIGENTE DE LUCROS COM RECUPERADOR DE PERDAS - JHD POWER';
 const F=v=>isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const VERSAO='29/11/2026 20:53';
 const CP='ESTE MATERIAL CONTÉM DIREITOS AUTORAIS DE EDIÇÃO, LAYOUT, CRIAÇÃO E INTELECTUAL, FICA ASSIM PROIBIDA SUA REPRODUÇÃO TOTAL OU PARCIAL.<br>A proteção do direito autoral no Brasil está garantida pelo artigo 5º., parágrafos 27 e 28 da C.F., pelo Código Civil Brasileiro e pela Lei 9.610/98.';
 let S={m:{},calc:'',calcOpen:false,diaryOpen:false,divOpen:false,div:{v:'',n:'4',a:''},res:{},sim:{c:20,p:3,d:365,x:[0,0,400,8,0,0,0,0]},dep:{d:{},s:{},n:''},cfg:{},theme:'dark'};
 try{const x=JSON.parse(localStorage.getItem('jhd')||'null');if(x)S=Object.assign(S,x)}catch(e){}
@@ -245,9 +247,17 @@ function fechar(q){const sair=()=>{UNL=false;CLOSED=true;
   draw();scrollTo(0,0);try{window.close()}catch(e){}};
  if(q)sair();else ask('Fechar o aplicativo? Na próxima abertura será preciso inserir a CHAVE DE API novamente.',sair)}
 const hdr=(t,sub)=>`<div class="top">${XB()}<div class="tb"><button class="hb tgl" onclick="tg(this)">◐ <span>${S.theme=='dark'?'Tema claro':'Tema escuro'}</span></button>${cfgBtn()}${(location.hash||'#inicio')!='#inicio'?`<button class="hb bk" onclick="go('inicio')">⌂ Voltar ao Início</button>`:''}</div><div class="tc"><div class="lic">${LICT()}</div><h1>${t}</h1>${sub?`<small>${sub}</small>`:''}${DEV}</div></div>`;
-const foot=(lk,h)=>(lk?'':endBtns(h))+`<div class="foot">${DEV}<div class="lic">${LICT()}</div>${CP}<div style="margin-top:8px;opacity:.75">©JHDTrader’$ School - Ano 2027.</div></div>`;
+const foot=(lk,h)=>(lk?'':endBtns(h))+`<div class="foot">${DEV}<div class="lic">${LICT()}</div>${CP}<div style="margin-top:8px;opacity:.75">©JHDTrader’$ School - Ano 2027.</div><div style="margin-top:4px;opacity:.6;font-size:11px">Versão ${VERSAO}</div></div>`;
 function tg(b){S.theme=S.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;b.querySelector('span').textContent=S.theme=='dark'?'Tema claro':'Tema escuro';save()}
 function go(h){location.hash=h}
+/* ---------- aviso de nova versão publicada ---------- */
+async function novaVersao(){if(!/^https?:/.test(location.protocol)||$('#nv'))return;
+ try{const r=await fetch('index.html?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const m=(await r.text()).match(/const VERSAO='([^'<]{1,30})'/);if(!m||m[1]===VERSAO||$('#nv'))return;
+  const d=document.createElement('div');d.id='nv';d.setAttribute('role','status');
+  d.innerHTML='<span>Há uma nova versão do app. Ao atualizar, a CHAVE DE API será pedida novamente.</span><button class="b-au b-s" onclick="location.reload()">Atualizar agora</button>';
+  document.body.appendChild(d)}catch(e){}}
+setTimeout(novaVersao,6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)novaVersao()});
 /* ---------- calculadora ---------- */
 function ev(s){s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');let i=0;
  function num(){let g=1;while(s[i]=='-'||s[i]=='+'){if(s[i]=='-')g=-g;i++}let v;if(s[i]=='('){i++;v=ex();if(s[i]!=')')throw 0;i++}else{const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)throw 0;v=parseFloat(m[0]);i+=m[0].length}let pc=0;while(s[i]=='%'){v/=100;i++;pc=1}return{v:g*v,pc}}
@@ -304,7 +314,7 @@ function mgmt(k){const c=M[k],s=st(k),{H,A,need}=calc(k),T=tot(k),p=s.p/100,nm=c
 <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap">${donut(T.nw,T.nl,'WINS','LOSS')}<div><div class="pos"><b>WINS: ACERTOS ${T.nw}</b></div><div class="neg"><b>LOSS: ERROS ${T.nl}</b></div></div></div>
 <div style="margin-top:10px"><label class="rule">LUCRO DO DIA (%) <input type="number" readonly tabindex="-1" style="width:70px" value="${mdp}"> → ${F(s.c+meta)}</label><div class="${T.net>=0?'pos':'neg'}"><b>Lucro acumulado: ${F(T.net)} (${F(T.pc*100)}%)</b>${meta?' de '+F(meta):''}</div><div class="bar"><i style="width:${prog}%"></i></div>${metaInfo(k).ok?'<b class="pos">🎯 Meta do dia batida!</b>':''}</div>
 <div style="margin-top:8px"><label class="rule">PREJUÍZO DO DIA (%) <input type="number" step="any" style="width:70px" value="${s.pj}" onchange="sv('${k}','pj',this.value)"> → ${F(pj)}</label><div class="neg"><b>Prejuízo acumulado: ${F(perda)} (${F(s.c?perda/s.c*100:0)}%)</b>${pj?' de '+F(pj):''}</div><div class="bar"><i style="width:${lprog}%;background:var(--r)"></i></div>${metaInfo(k).stop?'<b class="neg">⛔ Limite de prejuízo atingido</b>':''}</div>
-<div class="chips" style="margin-top:10px">${s.ops.map((o,i)=>`<span class="chip ${o.t=='W'?'w':'l'}" tabindex="0">${o.t=='W'?'WIN':'LOSS'} ${F(o.v)}<a class="del" onclick="del('${k}',${i})">Excluir</a></span>`).join('')}</div>
+<div class="chips" style="margin-top:10px">${s.ops.map((o,i)=>`<span class="chip ${o.t=='W'?'w':'l'}" tabindex="0">${o.t=='W'?'WIN':'LOSS'} ${F(o.t=='W'?o.v*p:o.v)}<a class="del" onclick="del('${k}',${i})">Excluir</a></span>`).join('')}</div>
 <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="b-au b-s" onclick="lim('${k}')">LIMPAR WINS X LOSS</button><div class="placar" role="status" aria-label="Placar: ${T.nw} wins, ${T.nl} loss, total de ${T.nw+T.nl} operações"><span class="pw">WIN <b>${T.nw}</b></span><em>X</em><span class="pl">LOSS <b>${T.nl}</b></span><div class="ptot">Total de operações <b>${T.nw+T.nl}</b></div></div></div></div>
 ${calcBox(k)}
 <details class="acc tc card" ${S.diaryOpen?'open':''} ontoggle="S.diaryOpen=this.open;save()"><summary><span>Diário do trader <span class="hint">toque para abrir ▼</span></span><span class="cl">▲ Toque para fechar</span></summary><div style="margin-top:10px"><div class="sc"><table><tr><th style="padding-right:2px">Data</th><th style="padding-left:2px;text-align:left">Hora</th><th style="text-align:left">Anotação</th></tr>${s.diary.map((d,i)=>`<tr><td style="width:1%;padding-right:2px"><input type="date" style="width:auto;padding:4px" value="${esc(d.d||'')}" onchange="dy('${k}',${i},'d',this.value)"></td><td style="width:1%;padding-left:2px"><input type="time" style="width:auto;padding:4px" value="${esc(d.h||'')}" onchange="dy('${k}',${i},'h',this.value)"></td><td style="width:100%;text-align:left"><input style="width:100%;min-width:140px" value="${esc(d.n||'')}" onchange="dy('${k}',${i},'n',this.value)"></td></tr>`).join('')}</table></div><button class="b-s" onclick="st('${k}').diary.push({});save();draw()">+ linha</button></div></details></div></div>
