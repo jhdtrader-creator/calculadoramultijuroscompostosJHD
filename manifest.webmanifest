@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "JHD POWER - Gestor Inteligente de Lucros",
- "short_name": "JHD POWER",
- "description": "Gestor inteligente de lucros com recuperador de perdas",
+ "name": "JHD PROBA-ACTION - Gestor Inteligente de Lucros",
+ "short_name": "JHD PROBA-ACTION",
+ "description": "Gestor inteligente de lucros com restaurador de perdas",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",

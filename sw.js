@@ -1,4 +1,4 @@
-/* JHD POWER - funcionamento offline.
+/* JHD PROBA-ACTION - funcionamento offline.
    Com internet: busca a versão publicada mais recente. Sem internet: usa a cópia salva. */
 const CACHE='jhd-power-v3';
 const FILES=['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-48.png'];
