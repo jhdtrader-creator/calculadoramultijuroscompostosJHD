@@ -126,6 +126,7 @@ input[data-pk]{height:34px;cursor:pointer;caret-color:transparent;text-align:cen
 #nv{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:460px;z-index:70;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);color:var(--tx);border:1px solid var(--au);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.45)}#nv button{flex:none}
 .kp input.ed{width:100%;font-size:18px;font-weight:700;background:transparent;border:0;border-bottom:1px dashed var(--au);border-radius:0;padding:0 0 1px}.kp input.ed:focus{outline:0;border-bottom-style:solid;background:var(--card)}.lkx{color:var(--r)}.lkb{display:flex;align-items:center;justify-content:space-between;gap:8px}.lkb button{min-height:42px}.lkb .lkx{margin-right:auto}.card h2.arm{margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--ln);line-height:1.4}.imp{margin-top:14px;padding:10px;border:1px dashed var(--g);border-radius:12px}.imp p{margin:4px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90vw;background:var(--card);color:var(--tx);border:1px solid var(--au);border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.chip .sg{font-weight:800;border:1px solid currentColor;border-radius:6px;padding:0 4px;white-space:nowrap}.cfsd{display:flex;flex-direction:column;gap:2px;margin:4px 0}.cfm .cfsd b{display:inline;color:var(--au)}.cfi:has(.cfsd) .cfm{flex-basis:100%}#cff{max-width:100%}.grid>div{min-width:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#050d18">
@@ -143,7 +144,7 @@ const $=s=>document.querySelector(s);
 const APP='GESTOR INTELIGENTE DE LUCROS COM RESTAURADOR DE PERDAS - JHD PROBA-ACTION';
 const F=v=>isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 const VERSAO='7.0';
-const BUILD='30/11/2026 21:38';
+const BUILD='01/12/2026 01:21';
 const CP='ESTE MATERIAL CONTÉM DIREITOS AUTORAIS DE EDIÇÃO, LAYOUT, CRIAÇÃO E INTELECTUAL, FICA ASSIM PROIBIDA SUA REPRODUÇÃO TOTAL OU PARCIAL.<br>A proteção do direito autoral no Brasil está garantida pelo artigo 5º., parágrafos 27 e 28 da C.F., pelo Código Civil Brasileiro e pela Lei 9.610/98.';
 let S={m:{},calc:'',calcOpen:false,diaryOpen:false,divOpen:false,div:{v:'',n:'4',a:''},res:{},sim:{c:20,p:3,d:365,x:[0,0,400,8,0,0,0,0]},dep:{d:{},s:{},n:''},cfg:{},theme:'dark'};
 try{const x=JSON.parse(localStorage.getItem('jhd')||'null');if(x)S=Object.assign(S,x)}catch(e){}
@@ -163,6 +164,9 @@ int:{t:'INQUEBRÁVEL + JUROS COMPOSTOS ( INTERMEDIÁRIO )',p:92,c:600,e:1,lp:3,p
 const NM={soros:'Soros',gale:'Soros Gale',mart:'Martingale',rec:'Recuperação de Capital',cons:'Inquebrável - Conservador',int:'Inquebrável - Intermediário',agr:'Inquebrável - Agressivo'};
 const st=k=>S.m[k]||(S.m[k]={p:M[k].p,c:M[k].c,e:M[k].e,lp:M[k].lp,pj:M[k].pj,ops:[],diary:[{},{},{},{}]});
 const ord=n=>n+'º APORTE';
+/* sigla do aporte que gerou o lançamento (vale também para os já registrados, pois usa o nome guardado em cada um) */
+const sigla=l=>{l=String(l||'').trim();if(/^APORTE FIXO/.test(l))return'AF';if(/^REINVESTIR/.test(l))return'REINV';if(/^RECUPERAÇÃO/.test(l))return'REC';let m=/^SOROS (\d+)/.exec(l);if(m)return'S'+m[1];m=/^(\d+)º APORTE(?:\s+(\d+)ª)?/.exec(l);return m?`AP${m[1]}${m[2]?`(${m[2]}ª)`:''}`:''};
+const sgl=l=>{const g=sigla(l);return g?`<b class="sg">${g}</b> `:''};
 function calc(k){const s=st(k),p=s.p/100,c=s.c,f=c*s.e/100,H=[],A=[];let need=[];
  if(k=='soros'){let d=f;for(let i=1;i<=10;i++){A.push({l:ord(i),e:[d]});d*=1+p}}
  else if(k=='mart'){let d=f;for(let i=1;i<=10;i++){A.push({l:ord(i),e:[d]});d+=d/p}need=[['CAPITAL NECESSÁRIO PARA 10 APORTES',A.reduce((a,x)=>a+x.e[0],0)]]}
@@ -170,7 +174,7 @@ function calc(k){const s=st(k),p=s.p/100,c=s.c,f=c*s.e/100,H=[],A=[];let need=[]
  else if(k=='gale'){const s1=f*(1+p);H.push(['APORTE FIXO',f],['SOROS 1',s1],['SOROS 2',s1*(1+p)]);let sum=f;for(let i=1;i<=15;i++){const e=sum/2;A.push({l:ord(i),e:[e,e*(1+p)]});sum+=e;if(i==10)need.push(['CAPITAL NECESSÁRIO PARA 10 APORTES',sum]);if(i==15)need.push(['CAPITAL NECESSÁRIO PARA 15 APORTES',sum])}}
  else{const rc=f+f/p;H.push(['APORTE FIXO',f],['REINVESTIR',f*(1+p)],['RECUPERAÇÃO',rc]);let sum=f+rc;for(let i=1;i<=20;i++){const dv=k=='agr'&&i>15?2.69*p:DV[k][i-1];const e=sum/dv;A.push({l:ord(i),e:[e,e*(1+p)]});sum+=e}need=[['CAPITAL NECESSÁRIO PARA 20 APORTES',sum]]}
  return{H,A,need}}
-function tot(k){const s=st(k),p=s.p/100;let w=0,l=0,nw=0,nl=0;s.ops.forEach(o=>{if(o.t=='W'){w+=o.v*p;nw++}else{l+=o.v;nl++}});const adj=(s.aj||[]).reduce((a,x)=>a+x.n,0),net=w-l+adj;return{adj,net,gw:w,gl:l,cur:s.c+net,pc:s.c?net/s.c:0,nw,nl}}
+function tot(k){const s=st(k),p=s.p/100;let w=0,l=0,nw=0,nl=0;s.ops.forEach(o=>{if(o.t=='W'){w+=o.v*p;nw++}else{l+=o.v;nl++}});const adj=(s.aj||[]).reduce((a,x)=>a+x.n,0),tr=+s.tr||0,dia=w-l+adj,net=dia+tr;return{adj,tr,dia,net,gw:w,gl:l,cur:s.c+net,pc:s.c?net/s.c:0,nw,nl}}
 function donut(a,b,la,lb){const t=a+b,pa=t?a/t:0,C=2*Math.PI*40;return`<svg viewBox="0 0 120 120" width="130" height="130"><circle cx="60" cy="60" r="40" fill="none" stroke="var(--r)" stroke-width="16" opacity="${t?1:.25}"/><circle cx="60" cy="60" r="40" fill="none" stroke="var(--g)" stroke-width="16" stroke-dasharray="${C*pa} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" fill="var(--tx)" font-size="18" font-weight="700">${t?Math.round(pa*100):0}%</text><text x="60" y="74" text-anchor="middle" fill="var(--mu)" font-size="9">${la} x ${lb}</text></svg>`}
 const DEV='<div class="dev">Desenvolvido por: JHD Trader’$ School<br>jhdtraderschool@gmail.com<br>Uso exclusivo de mentorados</div>';
 /* ---------- CHAVE DE API ---------- */
@@ -291,7 +295,7 @@ function dv(k){save();const s=st(k),p=s.p/100,v=parseFloat(S.div.v),el=$('#dvr')
  const ck=dck().c;let tv=0,tr=0;e.forEach((x,i)=>{if(ck[i]){tv+=x;tr+=x*p}});
  el.innerHTML=`<table><tr><th>Entrada</th><th>Valor</th><th>Retorno</th><th>Feito</th></tr>${e.map((x,i)=>`<tr><td>${i+1}ª Entrada</td><td><b>${F(x)}</b></td><td>${F(x*p)}</td><td><input type="checkbox" style="width:20px;height:20px;padding:0;cursor:pointer;accent-color:var(--g)" ${ck[i]?'checked':''} onchange="tk(${i},this.checked,'${k}')"></td></tr>`).join('')}<tr><td><b>TOTAL</b></td><td><b>${F(tv)}</b></td><td><b>${F(tr)}</b></td><td></td></tr></table>`}
 /* ---------- barra da meta ---------- */
-function metaInfo(k){const s=st(k),meta=s.c*((s.md??s.lp)||0)/100,pj=s.c*(s.pj||0)/100,net=tot(k).net,ok=meta>0&&net>=meta-0.005,stop=pj>0&&-net>=pj-0.005,perda=pj>0&&net<-0.005;
+function metaInfo(k){const s=st(k),meta=s.c*((s.md??s.lp)||0)/100,pj=s.c*(s.pj||0)/100,net=tot(k).dia,ok=meta>0&&net>=meta-0.005,stop=pj>0&&-net>=pj-0.005,perda=pj>0&&net<-0.005;
  return{meta,ok,stop,perda,falta:perda?(stop?0:(pj+net)/pj*100):meta>0?(ok?0:(meta-net)/meta*100):100}}
 function metaBar(k){const m=metaInfo(k),w=Math.max(0,Math.min(100,m.falta)),pc=Math.max(.1,m.falta).toLocaleString('pt-BR',{maximumFractionDigits:1});
  const txt=m.stop?'Você atingiu seu stop! Calma amanhã será diferente!':m.ok?'Parabéns! Você atingiu sua meta!':m.perda?'Falta '+pc+'% para o stop':!m.meta?'Defina a Meta do dia %':'Falta '+pc+'% da meta';
@@ -315,15 +319,15 @@ function somMeta(){const a=audio();if(!a)return;try{const t=a.currentTime+.05;
 function mgmt(k){const c=M[k],s=st(k),{H,A,need}=calc(k),T=tot(k),p=s.p/100,nm=c.two?['1ª Entrada','2ª Entrada']:[''];
  const ent=(l,v,i,lab)=>`<div class="ent"><span class="nm">${lab}</span><span class="v"><b>${F(v)}</b><small>Retorno ${F(v*p)}</small></span><span class="act"><button class="b-g b-s" onclick="reg('${k}','W',${v},'${l} ${lab}')">WIN</button><button class="b-r b-s" onclick="reg('${k}','L',${v},'${l} ${lab}')">LOSS</button></span></div>`;
  const rows=H.map(h=>`<div class="row${['cons','int','agr'].includes(k)?' hd':''}"><span class="lab">${h[0]}</span>${ent(h[0],h[1],0,'')}</div>`).join('')+A.map(a=>`<div class="row"><span class="lab">${a.l}</span><div>${a.e.map((v,j)=>ent(a.l,v,j,nm[j])).join('')}</div></div>`).join('');
- const mdp=(s.md??s.lp)||0,meta=s.c*mdp/100,pj=s.pj?s.c*s.pj/100:0,perda=Math.max(0,-T.net),prog=meta?Math.max(0,Math.min(100,T.net/meta*100)):0,lprog=pj?Math.max(0,Math.min(100,perda/pj*100)):0;
+ const mdp=(s.md??s.lp)||0,meta=s.c*mdp/100,pj=s.pj?s.c*s.pj/100:0,perda=Math.max(0,-T.dia),prog=meta?Math.max(0,Math.min(100,T.dia/meta*100)):0,lprog=pj?Math.max(0,Math.min(100,perda/pj*100)):0;
  return hdr(`GERENCIAMENTO: ( ${tt(c.t)} )`,APP)+menu(k)+`<div class="grid"><div>
 <div class="card"><div class="aph${['cons','int','agr'].includes(k)?' inq':''}"><h2>Aportes</h2>${metaBar(k)}</div><small class="rule">VALOR DA ENTRADA: ${s.e}% do capital · ${c.rule?'':''}</small>${rows}${need.map(n=>`<div class="row"><span class="lab" style="grid-column:span 2">${n[0]}: <b>${F(n[1])}</b></span></div>`).join('')}</div></div>
 <div><div class="card"><h2>PAINEL DE COMANDO FINANCEIRO</h2><div class="kp" style="grid-template-columns:1fr 1fr"><div><label>Capital inicial</label><input type="number" value="${s.c}" onchange="sv('${k}','c',this.value)"></div><div><label>Valor da entrada %</label><input type="number" step="any" value="${s.e}" onchange="sv('${k}','e',this.value)"></div><div><label>Payout %</label><input type="number" value="${s.p}" onchange="sv('${k}','p',this.value)"></div><div><label>Meta do dia %</label><input type="number" step="any" value="${mdp}" onchange="sv('${k}','md',this.value)"><small class="rule" style="display:block;margin-top:4px">→ ${F(s.c+meta)}</small></div></div><div class="pay">${Array.from({length:36},(_,i)=>64+i).map(x=>`<button class="${x==s.p?'on':''}" onclick="sv('${k}','p',${x})">${x}</button>`).join('')}</div></div>
-<div class="card"><h2>Capital atual</h2><div class="kp"><div><label for="aj-cur">Capital atual ✎</label><input id="aj-cur" class="ed" inputmode="decimal" autocomplete="off" value="${F(T.cur)}" onfocus="this.select()" onchange="ajusta('${k}','cur',this.value)"></div><div><label for="aj-pc">Atual % ✎</label><input id="aj-pc" class="ed ${T.pc>=0?'pos':'neg'}" inputmode="text" autocomplete="off" value="${F(T.pc*100)}%" onfocus="this.select()" onchange="ajusta('${k}','pc',this.value)"></div><div><label for="aj-net">Lucro / Prejuízo ✎</label><input id="aj-net" class="ed ${T.net>=0?'pos':'neg'}" inputmode="text" autocomplete="off" value="${F(T.net)}" onfocus="this.select()" onchange="ajusta('${k}','net',this.value)"></div></div><small class="rule" style="display:block;margin-top:6px">✎ Toque em um dos valores para corrigir o resultado. Os demais acompanham.</small>
+<div class="card"><h2>Capital atual</h2><div class="kp"><div><label for="aj-cur">Capital atual ✎</label><input id="aj-cur" class="ed" inputmode="decimal" autocomplete="off" value="${F(T.cur)}" onfocus="this.select()" onchange="ajusta('${k}','cur',this.value)"></div><div><label for="aj-pc">Atual % ✎</label><input id="aj-pc" class="ed ${T.pc>=0?'pos':'neg'}" inputmode="text" autocomplete="off" value="${F(T.pc*100)}%" onfocus="this.select()" onchange="ajusta('${k}','pc',this.value)"></div><div><label for="aj-net">Lucro / Prejuízo ✎</label><input id="aj-net" class="ed ${T.net>=0?'pos':'neg'}" inputmode="text" autocomplete="off" value="${F(T.net)}" onfocus="this.select()" onchange="ajusta('${k}','net',this.value)"></div></div><small class="rule" style="display:block;margin-top:6px">✎ Toque em um dos valores para corrigir o resultado. Os demais acompanham.</small>${Math.abs(T.tr)>=0.005?`<small class="rule trz" style="display:block;margin-top:4px">↳ Inclui <b>${T.tr>0?'+':''}${F(T.tr)}</b> trazidos do arquivo importado.</small>`:''}
 <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap">${donut(T.nw,T.nl,'WINS','LOSS')}<div><div class="pos"><b>WINS: ACERTOS ${T.nw}</b></div><div class="neg"><b>LOSS: ERROS ${T.nl}</b></div></div></div>
-<div style="margin-top:10px"><label class="rule">LUCRO DO DIA (%) <input type="number" readonly tabindex="-1" style="width:70px" value="${mdp}"> → ${F(s.c+meta)}</label><div class="${T.net>=0?'pos':'neg'}"><b>Lucro acumulado: ${F(T.net)} (${F(T.pc*100)}%)</b>${meta?' de '+F(meta):''}</div><div class="bar"><i style="width:${prog}%"></i></div>${metaInfo(k).ok?'<b class="pos">🎯 Meta do dia batida!</b>':''}</div>
+<div style="margin-top:10px"><label class="rule">LUCRO DO DIA (%) <input type="number" readonly tabindex="-1" style="width:70px" value="${mdp}"> → ${F(s.c+meta)}</label><div class="${T.dia>=0?'pos':'neg'}"><b>Lucro acumulado: ${F(T.dia)} (${F(s.c?T.dia/s.c*100:0)}%)</b>${meta?' de '+F(meta):''}</div><div class="bar"><i style="width:${prog}%"></i></div>${metaInfo(k).ok?'<b class="pos">🎯 Meta do dia batida!</b>':''}</div>
 <div style="margin-top:8px"><label class="rule">PREJUÍZO DO DIA (%) <input type="number" step="any" style="width:70px" value="${s.pj}" onchange="sv('${k}','pj',this.value)"> → ${F(pj)}</label><div class="neg"><b>Prejuízo acumulado: ${F(perda)} (${F(s.c?perda/s.c*100:0)}%)</b>${pj?' de '+F(pj):''}</div><div class="bar"><i style="width:${lprog}%;background:var(--r)"></i></div>${metaInfo(k).stop?'<b class="neg">⛔ Limite de prejuízo atingido</b>':''}</div>
-<div class="chips" style="margin-top:10px">${s.ops.map((o,i)=>`<span class="chip ${o.t=='W'?'w':'l'}" tabindex="0">${o.t=='W'?'WIN':'LOSS'} ${F(o.t=='W'?o.v*p:o.v)}<a class="del" onclick="del('${k}',${i})">Excluir</a></span>`).join('')}${(s.aj||[]).map((a,i)=>`<span class="chip ${a.n>=0?'w':'l'}" tabindex="0">AJUSTE ${a.n>=0?'+':''}${F(a.n)}<a class="del" onclick="delAj('${k}',${i})">Excluir</a></span>`).join('')}</div>
+<div class="chips" style="margin-top:10px">${s.ops.map((o,i)=>`<span class="chip ${o.t=='W'?'w':'l'}" tabindex="0">${o.t=='W'?'WIN':'LOSS'} ${sgl(o.l)}${F(o.t=='W'?o.v*p:o.v)}<a class="del" onclick="del('${k}',${i})">Excluir</a></span>`).join('')}${(s.aj||[]).map((a,i)=>`<span class="chip ${a.n>=0?'w':'l'}" tabindex="0">AJUSTE ${a.n>=0?'+':''}${F(a.n)}<a class="del" onclick="delAj('${k}',${i})">Excluir</a></span>`).join('')}</div>
 <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="b-au b-s" onclick="lim('${k}')">LIMPAR WINS X LOSS</button><div class="placar" role="status" aria-label="Placar: ${T.nw} wins, ${T.nl} loss, total de ${T.nw+T.nl} operações"><span class="pw">WIN <b>${T.nw}</b></span><em>X</em><span class="pl">LOSS <b>${T.nl}</b></span><div class="ptot">Total de operações <b>${T.nw+T.nl}</b></div></div></div></div>
 ${calcBox(k)}
 <details class="acc tc card" ${S.diaryOpen?'open':''} ontoggle="S.diaryOpen=this.open;save()"><summary><span>Diário do trader <span class="hint">toque para abrir ▼</span></span><span class="cl">▲ Toque para fechar</span></summary><div style="margin-top:10px"><div class="sc"><table><tr><th style="padding-right:2px">Data</th><th style="padding-left:2px;text-align:left">Hora</th><th style="text-align:left">Anotação</th></tr>${s.diary.map((d,i)=>`<tr><td style="width:1%;padding-right:2px"><input type="date" style="width:auto;padding:4px" value="${esc(d.d||'')}" onchange="dy('${k}',${i},'d',this.value)"></td><td style="width:1%;padding-left:2px"><input type="time" style="width:auto;padding:4px" value="${esc(d.h||'')}" onchange="dy('${k}',${i},'h',this.value)"></td><td style="width:100%;text-align:left"><input style="width:100%;min-width:140px" value="${esc(d.n||'')}" onchange="dy('${k}',${i},'n',this.value)"></td></tr>`).join('')}</table></div><button class="b-s" onclick="st('${k}').diary.push({});save();draw()">+ linha</button></div></details></div></div>
@@ -337,8 +341,8 @@ const agora=()=>{const n=new Date();return{m:n.getMonth(),d:n.getDate()-1,h:n.to
 function doPainel(chaves){const r={};chaves.forEach(k=>{const s=S.m[k];if(!s||!M[k])return;(s.ops||[]).forEach(op=>{if(!op.rd)op.rd=agora();
   const x=r[op.rd.m+'-'+op.rd.d]||(r[op.rd.m+'-'+op.rd.d]={w:0,l:0,n:0,h:'99',c:0});
   if(op.t=='W'){x.w++;x.n+=op.v*s.p/100}else{x.l++;x.n-=op.v}
-  if(String(op.rd.h)<x.h){x.h=String(op.rd.h);x.c=+s.c||0}});(s.aj||[]).forEach(a=>{
-   const x=r[a.rd.m+'-'+a.rd.d]||(r[a.rd.m+'-'+a.rd.d]={w:0,l:0,n:0,h:'99',c:0});x.n+=a.n;if(String(a.rd.h)<x.h){x.h=String(a.rd.h);x.c=+s.c||0}})});return r}
+  if(String(op.rd.h)<x.h){x.h=String(op.rd.h);x.c=(+s.c||0)+(+s.tr||0)}});(s.aj||[]).forEach(a=>{
+   const x=r[a.rd.m+'-'+a.rd.d]||(r[a.rd.m+'-'+a.rd.d]={w:0,l:0,n:0,h:'99',c:0});x.n+=a.n;if(String(a.rd.h)<x.h){x.h=String(a.rd.h);x.c=(+s.c||0)+(+s.tr||0)}})});return r}
 function sincronizar(){const vivo=doPainel(Object.keys(S.m)),dias=new Set(Object.keys(vivo));
  Object.keys(S.res).forEach(m=>Object.keys(S.res[m]||{}).forEach(d=>{if(S.res[m][d]&&S.res[m][d].p)dias.add(m+'-'+d)}));
  /* versão anterior: refaz, uma única vez, as linhas dos dias que têm operações no painel */
@@ -356,7 +360,9 @@ function arquivar(k){sincronizar();Object.entries(doPainel([k])).forEach(([key,x
   const g=o.ga||(o.ga={}),a=g[k];if(a){a.w+=x.w;a.l+=x.l;a.n+=x.n}else g[k]={w:x.w,l:x.l,n:x.n,c:x.c};
   const p={w:o.p.w-x.w,l:o.p.l-x.l,n:o.p.n-x.n};if(p.w>0||p.l>0||Math.abs(p.n)>0.005)o.p=p;else delete o.p})}
 /* o aluno corrige o resultado atual: a diferença vira um lançamento de AJUSTE e todo o restante acompanha */
-function zeraPlacar(k){if(!S.m[k])return;arquivar(k);S.m[k].ops=[];S.m[k].aj=[]}
+/* mantém o capital atual informado, com os placares zerados */
+function poeSaldo(k,cur){const s=st(k),d=+(cur-(+s.c||0)).toFixed(2);if(Math.abs(d)>=0.005)s.tr=d;else delete s.tr}
+function zeraPlacar(k){if(!S.m[k])return;arquivar(k);S.m[k].ops=[];S.m[k].aj=[];delete S.m[k].tr}
 function ajusta(k,f,txt){const s=st(k),T=tot(k),v=lerValor(String(txt).replace('%',''));
  const erro=m=>{draw();toast(m)};
  if(!isFinite(v)||Math.abs(v)>1e12)return erro('Valor inválido');
@@ -386,7 +392,7 @@ function lim(k){
   if(v==='1'||v==='2'){
    const s=st(k),T=tot(k);
    if(v==='1'){arquivar(k);s.c=+T.cur.toFixed(2)}
-   s.ops=[];s.aj=[];save();o.remove();draw()}
+   s.ops=[];s.aj=[];delete s.tr;save();o.remove();draw()}
  }}
 /* percentual acumulado de cada gerenciamento = soma da "% diária" que ele tem no Relatório.
    Dia com um só gerenciamento: vale exatamente o número da linha do Relatório (inclusive se corrigido à mão).
@@ -499,7 +505,13 @@ const cfTiles=(v,k)=>{
  if(k=='depositos'){const sm=o=>Object.values(o).reduce((a,r)=>a+(+r.v||0),0);return t('Depósitos',F(sm(v.d)))+t('Saques',F(sm(v.s)))+t('Registros',Object.keys(v.d).length+Object.keys(v.s).length)}
  return cfF(k).filter(x=>x[0] in v).map(x=>t(x[1],cfFmt(x[0],v[x[0]]))).join('')};
 const cfInfo=k=>k=='resultados'?'Guarda a planilha do mês selecionado: data, hora, capital inicial, % diária, wins, loss, entradas, UTC e OTC. Ao aplicar, a planilha desse mês é substituída.':k=='simulador'?'Guarda capital inicial, % diária e dias corridos do simulador. A calculadora não é incluída.':k=='depositos'?'Guarda os registros de depósitos, de saques e as anotações. Ao aplicar, esses dados são substituídos.':'Guarda capital inicial, valor da entrada, payout, meta do dia e prejuízo do dia. Wins, loss e diário não são incluídos. Ao carregar uma configuração, os placares são zerados.';
-const cfObj=(k,n,v,t)=>({app:CFGAPP,v:1,tipo:k,metodo:CN(k),nome:n,data:new Date(t||Date.now()).toISOString(),cfg:v});
+const cfObj=(k,n,v,t,sd)=>({app:CFGAPP,v:1,tipo:k,metodo:CN(k),nome:n,data:new Date(t||Date.now()).toISOString(),cfg:v,...(sd?{saldo:sd}:{})});
+/* saldo inicial e saldo atual no momento em que a configuração do gerenciamento foi salva */
+const sdNow=k=>isM(k)?{i:+(+st(k).c||0).toFixed(2),a:+tot(k).cur.toFixed(2)}:undefined;
+const sdClean=(k,x)=>{if(!isM(k)||!x||typeof x!='object')return;const i=cfNum(x.i,1e12),a=cfNum(x.a,1e12);return i===null||a===null?undefined:{i,a}};
+const cfItem=(n,t,v,sd)=>sd?{n,t,v,sd}:{n,t,v};
+const cfDet=(k,it)=>{if(!isM(k))return cfSum(it.v,k);const i=it.sd?it.sd.i:it.v.c,v={...it.v};delete v.c;
+ return`<span class="cfsd"><span>Gerenciamento: <b>${esc(CN(k))}</b></span><span>Saldo inicial: <b>${i===undefined?'não registrado':F(i)}</b></span><span>Saldo atual: <b>${it.sd?F(it.sd.a):'não registrado'}</b></span></span>${cfSum(v,k)}`};
 const cfSlug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase().slice(0,40)||'config';
 let CFP=null;
 
@@ -551,12 +563,12 @@ function cfParse(txt,k){
  if(j.tipo!==k)throw new Error(isC(j.tipo)?`Esta configuração é do tipo "${CN(j.tipo)}" e não pode ser carregada em "${CN(k)}". Abra a página correspondente.`:'Esta configuração não indica um tipo de página válido.');
  const arr=Array.isArray(j.configs)?j.configs.slice(0,50):[j];
  if(!arr.length)throw new Error('O pacote não contém configurações.');
- return arr.map((it,i)=>{const n=String(it&&it.nome||'Configuração importada').trim().slice(0,60)||'Configuração importada';return{n,v:cfClean(it&&it.cfg,n,k)}})}
+ return arr.map((it,i)=>{const n=String(it&&it.nome||'Configuração importada').trim().slice(0,60)||'Configuração importada';return{n,v:cfClean(it&&it.cfg,n,k),sd:sdClean(k,it&&it.saldo)}})}
 
 /* ---- página interna ---- */
 const cfListH=k=>{const L=cfL(k);
  if(!L.length)return'<p class="rule" style="margin:0">Nenhuma configuração salva ainda. Digite um nome acima e toque em Salvar.</p>';
- return L.map((it,i)=>`<div class="cfi"><div class="cfm"><b>${esc(it.n)}</b><small class="rule">${fdt(it.t)}<br>${cfSum(it.v,k)}</small></div><div class="act"><button class="b-g b-s" onclick="cfApplyS('${k}',${i})">Aplicar</button><button class="b-s" onclick="cfExpS('${k}',${i})">Exportar</button><button class="b-s" onclick="cfCopyS('${k}',${i},this)">Copiar</button><button class="b-r b-s" onclick="cfDelS('${k}',${i})">Excluir</button></div></div>`).join('')
+ return L.map((it,i)=>`<div class="cfi"><div class="cfm"><b>${esc(it.n)}</b><small class="rule">${fdt(it.t)}<br>${cfDet(k,it)}</small></div><div class="act"><button class="b-g b-s" onclick="cfApplyS('${k}',${i})">Aplicar</button><button class="b-s" onclick="cfExpS('${k}',${i})">Exportar</button><button class="b-s" onclick="cfCopyS('${k}',${i},this)">Copiar</button><button class="b-r b-s" onclick="cfDelS('${k}',${i})">Excluir</button></div></div>`).join('')
  +(L.length>1?`<div class="cfa"><button class="b-s" onclick="cfExpAll('${k}')">⬇ Exportar todas (pacote)</button></div>`:'')};
 
 function cfgPage(k){
@@ -607,7 +619,7 @@ function impTexto(txt){const falha=m=>impModal(`<h3>Não foi possível importar<
  try{if(j&&j.app===BKAPP){const o=bkClean(j);impFecha();return bkRestaura(o)}
   if(!j||j.app!==CFGAPP||!isC(j.tipo))throw new Error('Conteúdo não reconhecido: não é uma configuração nem um backup do Gestor.');
   const k=j.tipo,it=cfParse(txt,k);CFP={k,it};
-  impModal(`<h3>Configuração encontrada: ${esc(CN(k))}</h3>${it.map((x,i)=>`<div class="cfi" style="text-align:left"><div class="cfm"><b>${esc(x.n)}</b><small class="rule">${cfSum(x.v,k)}</small></div><div class="act"><button class="b-g b-s" onclick="impFecha();cfPApply(${i})">Aplicar</button><button class="b-au b-s" onclick="cfPSave(${i});impAtualiza()">Salvar na lista</button></div></div>`).join('')}${it.length>1?'<div class="cfa" style="justify-content:center"><button class="b-s" onclick="cfPSaveAll();impAtualiza()">Salvar todas na lista</button></div>':''}`)}
+  impModal(`<h3>Configuração encontrada: ${esc(CN(k))}</h3>${it.map((x,i)=>`<div class="cfi" style="text-align:left"><div class="cfm"><b>${esc(x.n)}</b><small class="rule">${cfDet(k,x)}</small></div><div class="act"><button class="b-g b-s" onclick="impFecha();cfPApply(${i})">Aplicar</button><button class="b-au b-s" onclick="cfPSave(${i});impAtualiza()">Salvar na lista</button></div></div>`).join('')}${it.length>1?'<div class="cfa" style="justify-content:center"><button class="b-s" onclick="cfPSaveAll();impAtualiza()">Salvar todas na lista</button></div>':''}`)}
  catch(e){falha(e.message)}}
 function impAtualiza(){const e=$('#cfl');if(e&&CFP&&location.hash=='#cfg-'+CFP.k)e.innerHTML=cfListH(CFP.k)}
 /* ---- configurações da página inicial ---- */
@@ -619,42 +631,42 @@ function cfgHome(){const ks=[...Object.keys(M),...Object.keys(PN)];
 
 /* ---- salvar / aplicar / excluir ---- */
 function cfSave(k){const n=($('#cfn').value||'').trim().slice(0,60)||`${CN(k)} · ${fdt(Date.now())}`,L=cfL(k),i=L.findIndex(x=>x.n.toLowerCase()==n.toLowerCase());
- const fim=()=>{const it={n,t:Date.now(),v:cfCur(k)};if(i>=0)L[i]=it;else L.push(it);save();const e=$('#cfl'),q=$('#cfn');if(e)e.innerHTML=cfListH(k);if(q)q.value='';toast('Configuração salva ✓')};
+ const fim=()=>{const it=cfItem(n,Date.now(),cfCur(k),sdNow(k));if(i>=0)L[i]=it;else L.push(it);save();const e=$('#cfl'),q=$('#cfn');if(e)e.innerHTML=cfListH(k);if(q)q.value='';toast('Configuração salva ✓')};
  i>=0?ask(`Já existe uma configuração chamada “${esc(n)}”. Substituir pelos valores atuais?`,fim):fim()}
-function cfApply(k,n,v){
+function cfApply(k,n,v,sd){
  const q=k=='resultados'?`Aplicar “${esc(n)}”? A planilha de ${MES[v.mes].toLowerCase()} será substituída pelo conteúdo da configuração.`
   :k=='depositos'?`Aplicar “${esc(n)}”? Os registros atuais de depósitos, saques e anotações serão substituídos.`
   :k=='simulador'?`Aplicar “${esc(n)}” no Simulador? Os valores atuais serão substituídos.`
-  :`Aplicar “${esc(n)}” na página ${esc(CN(k))}? Os valores atuais serão substituídos. Os placares de WIN e LOSS serão zerados para novas operações; o que já foi feito continua no Relatório e o diário não muda.`;
+  :`Aplicar “${esc(n)}” na página ${esc(CN(k))}? Os valores atuais serão substituídos. Os placares de WIN e LOSS serão zerados para novas operações; o que já foi feito continua no Relatório e o diário não muda. ${sd?`O <b>capital atual</b> passará a ser <b>${F(sd.a)}</b>.`:'Esta configuração <b>não traz o capital atual</b> (foi salva por uma versão anterior): ele começará igual ao capital inicial.'}`;
  ask(q,()=>{
   if(k=='resultados'){S.res[v.mes]=cp(v.dias);mi=v.mes}
   else if(k=='simulador')Object.assign(S.sim,v);
   else if(k=='depositos'){S.dep.d=cp(v.d);S.dep.s=cp(v.s);S.dep.n=v.n}
-  else{zeraPlacar(k);Object.assign(st(k),v)}
+  else{zeraPlacar(k);const m=st(k);Object.assign(m,v);delete m.tr;if(sd)poeSaldo(k,sd.a)}
   save();toast('Configuração aplicada ✓');go(k)})}
-function cfApplyS(k,i){const it=cfL(k)[i];if(it)cfApply(k,it.n,it.v)}
+function cfApplyS(k,i){const it=cfL(k)[i];if(it)cfApply(k,it.n,it.v,it.sd)}
 function cfDelS(k,i){const it=cfL(k)[i];if(!it)return;ask(`Excluir a configuração salva “${esc(it.n)}”?`,()=>{cfL(k).splice(i,1);save();const e=$('#cfl');if(e)e.innerHTML=cfListH(k);toast('Configuração excluída')})}
 
 /* ---- exportar ---- */
 function cfDl(fn,o){const b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Arquivo exportado ✓')}
 const cfName=k=>(($('#cfn')||{}).value||'').trim().slice(0,60)||CN(k);
-function cfExpCur(k){const n=cfName(k);cfDl(`jhd-config-${k}-${cfSlug(n)}.json`,cfObj(k,n,cfCur(k)))}
-function cfCopyCur(k,b){copiar(JSON.stringify(cfObj(k,cfName(k),cfCur(k))),b)}
-function cfExpS(k,i){const it=cfL(k)[i];if(it)cfDl(`jhd-config-${k}-${cfSlug(it.n)}.json`,cfObj(k,it.n,it.v,it.t))}
-function cfCopyS(k,i,b){const it=cfL(k)[i];if(it)copiar(JSON.stringify(cfObj(k,it.n,it.v,it.t)),b)}
-function cfExpAll(k){const L=cfL(k);if(!L.length)return;cfDl(`jhd-config-${k}-pacote.json`,{app:CFGAPP,v:1,tipo:k,metodo:CN(k),data:new Date().toISOString(),configs:L.map(it=>({nome:it.n,data:new Date(it.t).toISOString(),cfg:it.v}))})}
+function cfExpCur(k){const n=cfName(k);cfDl(`jhd-config-${k}-${cfSlug(n)}.json`,cfObj(k,n,cfCur(k),0,sdNow(k)))}
+function cfCopyCur(k,b){copiar(JSON.stringify(cfObj(k,cfName(k),cfCur(k),0,sdNow(k))),b)}
+function cfExpS(k,i){const it=cfL(k)[i];if(it)cfDl(`jhd-config-${k}-${cfSlug(it.n)}.json`,cfObj(k,it.n,it.v,it.t,it.sd))}
+function cfCopyS(k,i,b){const it=cfL(k)[i];if(it)copiar(JSON.stringify(cfObj(k,it.n,it.v,it.t,it.sd)),b)}
+function cfExpAll(k){const L=cfL(k);if(!L.length)return;cfDl(`jhd-config-${k}-pacote.json`,{app:CFGAPP,v:1,tipo:k,metodo:CN(k),data:new Date().toISOString(),configs:L.map(it=>({nome:it.n,data:new Date(it.t).toISOString(),cfg:it.v,...(it.sd?{saldo:it.sd}:{})}))})}
 
 /* ---- carregar de fontes externas ---- */
 function cfMsg(t,bad){const e=$('#cfm');if(!e)return;e.textContent=t;e.className=bad?'neg':'rule';e.style.fontWeight=bad?'600':''}
 function cfLoad(k,txt){if(!$('#cfp'))return;
  let it;try{it=cfParse(txt,k)}catch(e){try{const j=JSON.parse(String(txt).replace(/^\uFEFF/,'').trim());if(j&&(j.app===BKAPP||j.app===CFGAPP&&j.tipo!==k&&isC(j.tipo)))return impTexto(txt)}catch(_){}CFP=null;$('#cfp').innerHTML='';cfMsg(e.message,1);return}
  CFP={k,it};cfMsg(`Configuração válida encontrada (${it.length}). Confira abaixo antes de aplicar.`);
- $('#cfp').innerHTML=`<div style="margin-top:6px">${it.map((x,i)=>`<div class="cfi"><div class="cfm"><b>${esc(x.n)}</b><small class="rule">${cfSum(x.v,k)}</small></div><div class="act"><button class="b-g b-s" onclick="cfPApply(${i})">Aplicar</button><button class="b-au b-s" onclick="cfPSave(${i})">Salvar na lista</button></div></div>`).join('')}${it.length>1?'<div class="cfa"><button class="b-s" onclick="cfPSaveAll()">Salvar todas na lista</button></div>':''}</div>`}
-function cfAdd(k,n,v){const L=cfL(k);let m=n,c=2;while(L.some(x=>x.n.toLowerCase()==m.toLowerCase()))m=`${n.slice(0,54)} (${c++})`;L.push({n:m,t:Date.now(),v})}
+ $('#cfp').innerHTML=`<div style="margin-top:6px">${it.map((x,i)=>`<div class="cfi"><div class="cfm"><b>${esc(x.n)}</b><small class="rule">${cfDet(k,x)}</small></div><div class="act"><button class="b-g b-s" onclick="cfPApply(${i})">Aplicar</button><button class="b-au b-s" onclick="cfPSave(${i})">Salvar na lista</button></div></div>`).join('')}${it.length>1?'<div class="cfa"><button class="b-s" onclick="cfPSaveAll()">Salvar todas na lista</button></div>':''}</div>`}
+function cfAdd(k,n,v,sd){const L=cfL(k);let m=n,c=2;while(L.some(x=>x.n.toLowerCase()==m.toLowerCase()))m=`${n.slice(0,54)} (${c++})`;L.push(cfItem(m,Date.now(),v,sd))}
 function cfRefresh(k){save();const e=$('#cfl');if(e)e.innerHTML=cfListH(k)}
-function cfPApply(i){if(CFP&&CFP.it[i])cfApply(CFP.k,CFP.it[i].n,CFP.it[i].v)}
-function cfPSave(i){if(!CFP||!CFP.it[i])return;cfAdd(CFP.k,CFP.it[i].n,CFP.it[i].v);cfRefresh(CFP.k);toast('Salva na lista ✓')}
-function cfPSaveAll(){if(!CFP)return;CFP.it.forEach(x=>cfAdd(CFP.k,x.n,x.v));cfRefresh(CFP.k);toast(`${CFP.it.length} configurações salvas ✓`)}
+function cfPApply(i){if(CFP&&CFP.it[i])cfApply(CFP.k,CFP.it[i].n,CFP.it[i].v,CFP.it[i].sd)}
+function cfPSave(i){if(!CFP||!CFP.it[i])return;cfAdd(CFP.k,CFP.it[i].n,CFP.it[i].v,CFP.it[i].sd);cfRefresh(CFP.k);toast('Salva na lista ✓')}
+function cfPSaveAll(){if(!CFP)return;CFP.it.forEach(x=>cfAdd(CFP.k,x.n,x.v,x.sd));cfRefresh(CFP.k);toast(`${CFP.it.length} configurações salvas ✓`)}
 function cfFile(k,inp){const f=inp.files&&inp.files[0];if(!f)return;
  if(f.size>2e5){cfMsg('Arquivo muito grande para ser uma configuração.',1);inp.value='';return}
  const r=new FileReader();r.onload=()=>{cfLoad(k,String(r.result));inp.value=''};r.onerror=()=>cfMsg('Não foi possível ler o arquivo.',1);r.readAsText(f)}
@@ -690,6 +702,7 @@ function bkClean(j){
  Object.keys(mm).forEach(k=>{if(!isM(k))return;const s=mm[k];if(!s||typeof s!='object')return;
   const r={p:bkNum(s.p,100,M[k].p),c:bkNum(s.c,1e9,M[k].c),e:bkNum(s.e,100,M[k].e),lp:bkNum(s.lp,100,M[k].lp),pj:bkNum(s.pj,100,M[k].pj),ops:[],diary:[{},{},{},{}]};
   if(s.md!==undefined&&s.md!==null)r.md=bkNum(s.md,100,0);
+  const tr=cfNum(s.tr,1e12);if(tr)r.tr=tr;
   (Array.isArray(s.ops)?s.ops.slice(0,5000):[]).forEach(p=>{if(!p||(p.t!='W'&&p.t!='L'))return;const v=cfNum(p.v,1e12);if(v===null)return;const q={t:p.t,v,l:bkStr(p.l,60)},x=p.rd;if(x&&Number.isInteger(x.m)&&x.m>=0&&x.m<12&&Number.isInteger(x.d)&&x.d>=0&&x.d<31)q.rd={m:x.m,d:x.d,h:bkStr(x.h,5)};r.ops.push(q)});
   (Array.isArray(s.aj)?s.aj.slice(0,400):[]).forEach(a=>{const n=a&&cfNum(a.n,1e12),x=a&&a.rd;if(n===null||n===undefined||!x||!Number.isInteger(x.m)||x.m<0||x.m>11||!Number.isInteger(x.d)||x.d<0||x.d>30)return;(r.aj||(r.aj=[])).push({n,rd:{m:x.m,d:x.d,h:bkStr(x.h,5)}})});
    (Array.isArray(s.diary)?s.diary.slice(0,4):[]).forEach((x,i)=>{if(!x||typeof x!='object')return;const e={};if(typeof x.d=='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.d))e.d=x.d;if(typeof x.h=='string'&&/^\d{2}:\d{2}$/.test(x.h))e.h=x.h;if(typeof x.n=='string')e.n=x.n.slice(0,300);r.diary[i]=e});
@@ -701,7 +714,7 @@ function bkClean(j){
   if(Array.isArray(d.sim.x))o.sim.x=o.sim.x.map((z,i)=>bkNum(d.sim.x[i],1e12,z))}
  if(d.dep&&typeof d.dep=='object'){try{const x=cfCleanDep({d:d.dep.d,s:d.dep.s,n:d.dep.n},'backup');o.dep=x}catch(e){if(!/nenhum registro/.test(e.message))throw e}}
  if(d.cfg&&typeof d.cfg=='object'&&!Array.isArray(d.cfg))Object.keys(d.cfg).forEach(k=>{if(!isC(k)||!Array.isArray(d.cfg[k]))return;
-  const L=[];d.cfg[k].slice(0,50).forEach(it=>{if(!it||typeof it!='object')return;const n=bkStr(it.n,60).trim()||'Configuração';try{L.push({n,t:bkNum(it.t,9e15,Date.now()),v:cfClean(it.v,n,k)})}catch(e){}});
+  const L=[];d.cfg[k].slice(0,50).forEach(it=>{if(!it||typeof it!='object')return;const n=bkStr(it.n,60).trim()||'Configuração';try{L.push(cfItem(n,bkNum(it.t,9e15,Date.now()),cfClean(it.v,n,k),sdClean(k,it.sd)))}catch(e){}});
   if(L.length)o.cfg[k]=L});
  if(d.div&&typeof d.div=='object'){o.div.v=bkStr(String(d.div.v??''),20);o.div.n=bkStr(String(d.div.n??'4'),3)}
  return o}
@@ -713,8 +726,8 @@ const bkLast=()=>S.bk?`Último backup exportado: ${fdt(S.bk)}`:'Nenhum backup ex
 let BKP=null;
 function bkMsg(t,bad){const e=$('#bkm');if(!e)return;e.textContent=t;e.className=bad?'neg':'rule';e.style.fontWeight=bad?'600':''}
 function bkRestaura(o){BKP=o;
-  ask('Restaurar este backup? <br><small>'+esc(bkFmt(o))+'</small><br><b>Todos os dados atuais deste aparelho serão substituídos.</b> Os placares de WIN e LOSS começam zerados para novas operações. A CHAVE DE API não é alterada.',()=>{
-   S.m=BKP.m;S.res=BKP.res;S.rv=Object.values(BKP.res).some(m=>Object.values(m).some(r=>r.p))?2:0;S.sim=BKP.sim;S.dep=BKP.dep;S.cfg=BKP.cfg;S.div=BKP.div;S.theme=BKP.theme;S.calc='';BKP=null;Object.keys(S.m).forEach(zeraPlacar);save();toast('Backup restaurado ✓');draw()})}
+  ask('Restaurar este backup? <br><small>'+esc(bkFmt(o))+'</small><br><b>Todos os dados atuais deste aparelho serão substituídos.</b> Os placares de WIN e LOSS começam zerados para novas operações e o <b>capital atual</b> de cada gerenciamento é mantido. A CHAVE DE API não é alterada.',()=>{
+   S.m=BKP.m;S.res=BKP.res;S.rv=Object.values(BKP.res).some(m=>Object.values(m).some(r=>r.p))?2:0;S.sim=BKP.sim;S.dep=BKP.dep;S.cfg=BKP.cfg;S.div=BKP.div;S.theme=BKP.theme;S.calc='';BKP=null;Object.keys(S.m).forEach(k=>{if(!M[k])return;const cur=tot(k).cur;zeraPlacar(k);poeSaldo(k,cur)});save();toast('Backup restaurado ✓');draw()})}
 function bkFile(inp){const f=inp.files&&inp.files[0];if(!f)return;
  if(f.size>2e6){bkMsg('Arquivo muito grande para ser um backup.',1);inp.value='';return}
  const r=new FileReader();r.onload=()=>{inp.value='';let o;
