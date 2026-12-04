@@ -3,7 +3,7 @@
 <html lang="pt-BR" data-theme="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GESTOR INTELIGENTE DE LUCROS COM RESTAURADOR DE PERDAS - JHD PROBA-ACTION</title>
+<title>GESTOR INTELIGENTE DE LUCROS COM REVERSOR DE PERDAS - JHD PROBA-ACTION</title>
 <style>
 :root{--bg:#eef4f8;--bg2:#e2ecf5;--card:#fff;--card2:#eff4fa;--tx:#0a1829;--mu:#4f6788;--ln:#cbdaea;--g:#008f5d;--r:#d92b3d;--au:#a87708;--bl:#0f2238;--bt:#0a1829;--glow:rgba(0,208,132,.18);--glow2:rgba(240,185,58,.18);--cardbg:rgba(255,255,255,.88);--cardbg2:rgba(255,255,255,.80);--f1:.16;--f2:.20}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050d18;--bg2:#091829;--card:#0a1829;--card2:#0f2238;--tx:#e6eefb;--mu:#7f97b8;--ln:#18334f;--g:#00d084;--r:#ff4d5e;--au:#f0b93a;--bl:#0f2238;--bt:#0a1829;--glow:rgba(0,208,132,.20);--glow2:rgba(240,185,58,.12);--cardbg:rgba(10,24,41,.82);--cardbg2:rgba(15,34,56,.76);--f1:.30;--f2:.42}}
@@ -117,6 +117,12 @@ input[data-pk]{height:34px;cursor:pointer;caret-color:transparent;text-align:cen
 .chip.w{color:var(--g)}.chip.l{color:var(--r)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs .on{background:var(--au);color:#1b1300}
 .rule{color:var(--mu);font-size:12px}
+.rcol{position:absolute;right:14px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.rcol .rlg{position:static}
+.crn{--cc:#7dffd0;display:flex;align-items:center;gap:4px;font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--cc);background:rgba(0,0,0,.35);border:1px solid var(--cc);border-radius:9px;padding:4px 5px 4px 8px;text-shadow:0 0 8px var(--cc);box-shadow:inset 0 0 8px rgba(255,255,255,.06),0 0 10px rgba(0,0,0,.25)}
+.crn .cri{width:5.8ch;box-sizing:content-box;background:transparent;border:0;outline:0;color:inherit;font:inherit;letter-spacing:.06em;text-align:center;text-shadow:inherit;padding:0;min-width:0}.crn .cri:focus{background:rgba(255,255,255,.12);border-radius:5px}
+.crn button{width:24px;height:24px;border-radius:50%;border:1px solid var(--cc);background:rgba(255,255,255,.08);color:var(--cc);font:700 12px/1 system-ui,sans-serif;padding:0;cursor:pointer;display:grid;place-items:center}
+.crn.bl{animation:crbl .9s steps(1,end)}@keyframes crbl{0%{opacity:1;box-shadow:0 0 18px var(--cc)}50%,100%{opacity:.1;box-shadow:none}}
+@media(max-width:600px){.rcol{position:static;flex-direction:row;justify-content:flex-end;align-items:center;margin-top:8px;gap:6px}.crn{font-size:12px;padding:3px 4px 3px 6px}.crn button{width:20px;height:20px;font-size:10px}.rcol .rlg{position:static}}
 .rlg{position:absolute;right:14px;bottom:12px;font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#7dffd0;background:rgba(0,0,0,.35);border:1px solid rgba(125,255,208,.45);border-radius:9px;padding:5px 8px;text-shadow:0 0 8px rgba(0,208,132,.8);box-shadow:inset 0 0 8px rgba(0,208,132,.15),0 0 10px rgba(0,208,132,.18)}@media(max-width:600px){.rlg{font-size:12px;right:8px;bottom:8px;padding:4px 6px;letter-spacing:.03em}}
 .dev{font-size:12px;line-height:1.5;margin-top:6px}.foot .dev{margin:0 0 10px;text-align:center}
 .foot{color:var(--mu);font-size:11px;text-align:center;padding:10px 4px 30px}.foot .lic{margin-bottom:10px}
@@ -164,10 +170,10 @@ input[data-pk]{height:34px;cursor:pointer;caret-color:transparent;text-align:cen
 <div id="app"></div>
 <script>
 const $=s=>document.querySelector(s);
-const APP='GESTOR INTELIGENTE DE LUCROS COM RESTAURADOR DE PERDAS - JHD PROBA-ACTION';
+const APP='GESTOR INTELIGENTE DE LUCROS COM REVERSOR DE PERDAS - JHD PROBA-ACTION';
 const F=v=>isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 const VERSAO='7.0';
-const BUILD='04/12/2026 00:19';
+const BUILD='04/12/2026 15:46';
 const CP='ESTE MATERIAL CONTÉM DIREITOS AUTORAIS DE EDIÇÃO, LAYOUT, CRIAÇÃO E INTELECTUAL, FICA ASSIM PROIBIDA SUA REPRODUÇÃO TOTAL OU PARCIAL.<br>A proteção do direito autoral no Brasil está garantida pelo artigo 5º., parágrafos 27 e 28 da C.F., pelo Código Civil Brasileiro e pela Lei 9.610/98.';
 let S={m:{},calc:'',calcOpen:false,diaryOpen:false,divOpen:false,div:{v:'',n:'4',a:''},res:{},lg:{},per:'',sim:{c:20,p:3,d:365,x:[0,0,400,8,0,0,0,0]},dep:{d:{},s:{},n:''},cfg:{},theme:'dark'};
 try{const x=JSON.parse(localStorage.getItem('jhd')||'null');if(x)S=Object.assign(S,x)}catch(e){}
@@ -266,7 +272,7 @@ function fimScr(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||
  const como=ios?'Deslize o dedo de baixo para cima e <b>segure no meio da tela</b> (ou pressione duas vezes o botão Início). Depois, arraste o <b style="white-space:nowrap">JHD PROBA-ACTION</b> para cima.':cel?'Toque no botão <b>Início</b> do celular ou deslize de baixo para cima. Para fechar de vez, abra os <b>apps recentes</b> e arraste o <b style="white-space:nowrap">JHD PROBA-ACTION</b> para fora.':'Feche esta aba ou janela do navegador.';
  return`<div class="fim" role="alertdialog" aria-labelledby="fimt"><div class="mb"><div class="ok">✓</div><h3 id="fimt">APLICATIVO ENCERRADO</h3><p>Sua sessão foi fechada com segurança e seus dados estão salvos.</p><p>${como}</p><button class="b-au" onclick="CLOSED=false;draw();scrollTo(0,0)">Abrir novamente</button></div></div>`}
 function lockScr(){if(CLOSED)return fimScr();const st=lstat().s,m=MSG[st];
- return`<div class="top">${XB(1)}<div class="tb"><button class="hb tgl" onclick="tg(this)">◐ <span>${S.theme=='dark'?'Tema claro':'Tema escuro'}</span></button></div><div class="tc"><div class="lic">${LICT()}</div><h1>GESTOR INTELIGENTE DE LUCROS<br>COM RESTAURADOR DE PERDAS - <span style="white-space:nowrap">JHD PROBA-ACTION</span></h1>${DEV}</div></div>
+ return`<div class="top">${XB(1)}<div class="tb"><button class="hb tgl" onclick="tg(this)">◐ <span>${S.theme=='dark'?'Tema claro':'Tema escuro'}</span></button></div><div class="tc"><div class="lic">${LICT()}</div><h1>GESTOR INTELIGENTE DE LUCROS<br>COM REVERSOR DE PERDAS - <span style="white-space:nowrap">JHD PROBA-ACTION</span></h1>${DEV}</div></div>
 <div class="card" style="max-width:560px;margin:auto"><h2>${m[0]}</h2><p style="margin:0 0 12px">${ALU(m[1])}${st=='clock'?fdt(L.last):''}</p>
 <label class="rule">${ALU('Seu código de aluno')}</label><div class="idbox"><b id="lid">${L.id}</b><button class="b-s" onclick="copiar(L.id,this)">Copiar</button></div>
 ${st=='clock'?`<div style="margin-top:12px"><button class="b-au" onclick="draw()">Verificar novamente</button></div>`:`<label class="rule" style="display:block;margin-top:14px">CHAVE DE API</label><textarea id="lk" rows="4" style="width:100%;resize:vertical" placeholder="Cole aqui a chave (JHD1.…)" spellcheck="false"></textarea><div id="lm" class="neg" style="margin:6px 0;min-height:18px;font-size:13px"></div><div class="lkb">${XCH}<button class="b-au" onclick="doAtivar(this)">${st=='locked'?'Entrar':'Ativar CHAVE DE API'}</button></div>`}</div>`+foot(1)}
@@ -289,9 +295,31 @@ function fechar(q){const sair=()=>{UNL=false;CLOSED=true;
   try{if(window.jhdDesktop&&window.jhdDesktop.quit){window.jhdDesktop.quit();return}}catch(e){}
   draw();scrollTo(0,0);try{window.close()}catch(e){}};
  if(q)sair();else ask('Fechar o aplicativo? Na próxima abertura será preciso inserir a CHAVE DE API novamente.',sair)}
+
+/* ---- cronômetro de operação ---- */
+let CR={s:'idle',end:0,ms:0,d:60,b:99};
+const crDur=()=>Math.max(4,Math.min(5999,(S.cr|0)||60)),crP2=n=>String(n).padStart(2,'0'),crF=sec=>crP2(Math.floor(sec/60))+':'+crP2(sec%60);
+function crView(){let sec,col,ro=0,btn='▶',lb='Iniciar cronômetro';const now=Date.now();
+ if(CR.s=='idle'){sec=crDur();col='hsl(150,100%,72%)'}
+ else if(CR.s=='done'){sec=0;col='hsl(0,100%,64%)';ro=1;btn='▶';lb='Reiniciar'}
+ else{const ms=CR.s=='run'?Math.max(0,CR.end-now):CR.ms;sec=Math.ceil(ms/1000);const p=Math.max(0,Math.min(1,1-(ms/1000-3)/Math.max(1,CR.d-3)));col=`hsl(${Math.round(120*(1-p))},100%,${p<.55?66:62}%)`;ro=1;btn=CR.s=='run'?'❚❚':'▶';lb=CR.s=='run'?'Pausar':'Continuar'}
+ return{txt:crF(sec),col,ro,btn,lb}}
+const crHtml=()=>{const v=crView();return`<div class="crn" id="crn" style="--cc:${v.col}" role="group" aria-label="Cronômetro de operação"><input id="cri" class="cri" inputmode="numeric" maxlength="5" value="${v.txt}" ${v.ro?'readonly':''} aria-label="Tempo do cronômetro (minutos e segundos)" onfocus="this.select()" onchange="crSet(this.value)" onkeydown="if(event.key=='Enter')this.blur()"><button type="button" id="crb" onclick="crGo()" aria-label="${v.lb}" title="${v.lb}">${v.btn}</button><button type="button" onclick="crRst()" aria-label="Zerar cronômetro" title="Zerar">↺</button></div>`};
+function crPaint(){const e=document.getElementById('crn');if(!e)return;const v=crView(),i=document.getElementById('cri'),b=document.getElementById('crb');e.style.setProperty('--cc',v.col);if(i){if(document.activeElement!==i||v.ro)i.value=v.txt;i.readOnly=!!v.ro}if(b){b.textContent=v.btn;b.title=b.ariaLabel=v.lb}}
+function crSet(v){const d=String(v).replace(/\D/g,'').slice(-4),n=parseInt(d||'0',10);let sec=Math.floor(n/100)*60+n%100;sec=Math.max(4,Math.min(5999,sec||crDur()));S.cr=sec;save();CR.s='idle';crPaint();const i=document.getElementById('cri');if(i)i.value=crF(sec)}
+function crBeep(){const a=audio();if(!a)return;try{const t=a.currentTime+.01,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=988;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.01);g.gain.setValueAtTime(.3,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.45)}catch(e){}try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function crBlink(){const e=document.getElementById('crn');if(!e)return;e.classList.remove('bl');void e.offsetWidth;e.classList.add('bl')}
+function crGo(){audio();const now=Date.now();
+ if(CR.s=='run'){CR.ms=Math.max(0,CR.end-now);CR.s='pause'}
+ else if(CR.s=='pause'){CR.end=now+CR.ms;CR.s='run'}
+ else{CR.d=crDur();CR.ms=CR.d*1000;CR.end=now+CR.ms;CR.s='run';CR.b=99}
+ crPaint();crTick()}
+function crRst(){CR.s='idle';CR.b=99;const e=document.getElementById('crn');if(e)e.classList.remove('bl');crPaint()}
+function crTick(){if(CR.s=='run'){const ms=CR.end-Date.now();if(ms<=0){CR.s='done';crPaint();return}const sec=Math.ceil(ms/1000);if(sec<=3&&sec<CR.b){CR.b=sec;crBeep();crBlink()}crPaint()}}
+setInterval(crTick,200);
 const clkT=()=>new Date().toLocaleTimeString('pt-BR',{hour12:false});
 setInterval(()=>{const e=document.getElementById('rlg');if(e)e.textContent=clkT()},1000);
-const hdr=(t,sub,clk)=>`<div class="top">${XB()}<div class="tb"><button class="hb tgl" onclick="tg(this)">◐ <span>${S.theme=='dark'?'Tema claro':'Tema escuro'}</span></button>${cfgBtn()}${(location.hash||'#inicio')!='#inicio'?`<button class="hb bk" onclick="go('inicio')">⌂ Voltar ao Início</button>`:''}</div><div class="tc"><div class="lic">${LICT()}</div><h1>${t}</h1>${sub?`<small>${sub}</small>`:''}${DEV}</div>${clk?`<div class="rlg" id="rlg" role="timer" aria-label="Relógio">${clkT()}</div>`:''}</div>`;
+const hdr=(t,sub,clk)=>`<div class="top">${XB()}<div class="tb"><button class="hb tgl" onclick="tg(this)">◐ <span>${S.theme=='dark'?'Tema claro':'Tema escuro'}</span></button>${cfgBtn()}${(location.hash||'#inicio')!='#inicio'?`<button class="hb bk" onclick="go('inicio')">⌂ Voltar ao Início</button>`:''}</div><div class="tc"><div class="lic">${LICT()}</div><h1>${t}</h1>${sub?`<small>${sub}</small>`:''}${DEV}</div>${clk?`<div class="rcol">${crHtml()}<div class="rlg" id="rlg" role="timer" aria-label="Relógio">${clkT()}</div></div>`:''}</div>`;
 const SEMRL=/^(resultados|depositos|cfg-.*)$/;
 const foot=(lk,h)=>(lk?'':(SEMRL.test((location.hash||'').slice(1))?'':salvosRod())+endBtns(h))+`<div class="foot">${DEV}<div class="lic">${LICT().replace(/^ALUN[OA]: /,'')}</div>${CP}<div style="margin-top:8px;opacity:.75">©JHDTrader’$ School - Ano 2027.</div><div style="margin-top:4px;opacity:.6;font-size:11px">Versão ${VERSAO}</div></div>`;
 function tg(b){S.theme=S.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;b.querySelector('span').textContent=S.theme=='dark'?'Tema claro':'Tema escuro';save()}
@@ -479,7 +507,7 @@ ${g}${cd}<polyline points="${ma}" fill="none" stroke="#f0b93a" stroke-width="1.4
 <line x1="30" x2="262" y1="${ly}" y2="${ly}" stroke="var(--g)" stroke-width=".6" stroke-dasharray="2 2"/><rect x="263" y="${ly-4.5}" width="33" height="9" rx="2" fill="var(--g)"/><text x="265" y="${ly+2}" font-size="6" font-weight="700" fill="#032">${P(last.c)}</text>
 <line x1="30" x2="262" y1="140" y2="140" stroke="var(--ln)" stroke-width=".5"/>
 <g font-size="6" fill="var(--mu)" text-anchor="middle"><text x="60" y="178">09:00</text><text x="118" y="178">09:30</text><text x="176" y="178">10:00</text><text x="234" y="178">10:30</text></g></svg>`}
-function inicio(){const ks=Object.keys(NM),AC=acumulado();return hdr('GESTOR INTELIGENTE DE LUCROS<br>COM RESTAURADOR DE PERDAS - <span style="white-space:nowrap">JHD PROBA-ACTION</span>','EXECUTÁVEL PARA: TODOS OPERACIONAIS | MÉTODOS | CORRETORAS')+`
+function inicio(){const ks=Object.keys(NM),AC=acumulado();return hdr('GESTOR INTELIGENTE DE LUCROS<br>COM REVERSOR DE PERDAS - <span style="white-space:nowrap">JHD PROBA-ACTION</span>','EXECUTÁVEL PARA: TODOS OPERACIONAIS | MÉTODOS | CORRETORAS')+`
 <div class="card"><h2 style="text-align:center">CONTABILIDADE GERAL DE LUCROS E PERDAS</h2><div class="tiles">${ks.map(k=>{const v=Math.round((AC[k]||0)*100)/100||0;return`<a class="kp cg" href="#${k}" aria-label="${NM[k]}: ${F(v)}% acumulado. Abrir este gerenciamento"><div><label>${NM[k]}<span aria-hidden="true">▸</span></label><b class="${v>=0?'pos':'neg'}">${F(v)}%</b><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,Math.abs(v)*5)}%"></i></div></div></a>`}).join('')}</div></div>
 <div class="grid" style="grid-template-columns:1fr 1fr"><div class="card"><h2>GERENCIAMENTOS</h2>${ks.map(k=>`<button class="tile" onclick="go('${k}')">${NM[k]}<span>▸</span></button>`).join('')}</div>
 <div class="card"><h2>RELATÓRIO</h2><button class="tile" onclick="go('resultados')">Relatório<span>▸</span></button><button class="tile" onclick="go('simulador')">Simulador / Calculadora<span>▸</span></button><button class="tile" onclick="go('depositos')">Depósitos e Saques<span>▸</span></button>
@@ -526,7 +554,7 @@ function relDados(sel){const m=mi,days=new Date(2026,m+1,0).getDate(),R=[],PJS=n
   W+=+o.w||0;L+=+o.l||0;LL+=r.i;U+=o.U||0;O+=o.O||0;
   R.push([data,hr,pr,relGer(m,d).join(' + '),c>0?F(c):'',pct(o.e)!==''?F(+o.e)+'%':'',c>0?F(r.a):'',c>0?F(r.i):'',String(+o.w||0),String(+o.l||0),String(r.o),String(o.U||0),String(o.O||0),F(r.sw*100)+'%',F(r.sl*100)+'%',nd])}
  const t=W+L;return{R,pjs:[...PJS],tot:['TOTAL','','','','','','',F(LL),String(W),String(L),String(t),String(U),String(O),F(t?W/t*100:0)+'%',F(t?L/t*100:0)+'%','']}}
-const relTit=()=>['GESTOR INTELIGENTE DE LUCROS COM RESTAURADOR DE PERDAS - JHD PROBA-ACTION',`RELATÓRIO DE ${MES[mi]} DE 2026`,`${L.lic?(MEN()?'Mentor: ':FEM()?'Aluna: ':'Aluno: ')+L.lic.n+' · ':''}Emitido em ${fdt(Date.now())} · JHD Trader’$ School`];
+const relTit=()=>['GESTOR INTELIGENTE DE LUCROS COM REVERSOR DE PERDAS - JHD PROBA-ACTION',`RELATÓRIO DE ${MES[mi]} DE 2026`,`${L.lic?(MEN()?'Mentor: ':FEM()?'Aluna: ':'Aluno: ')+L.lic.n+' · ':''}Emitido em ${fdt(Date.now())} · JHD Trader’$ School`];
 function relBaixa(fn,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Relatório exportado ✓')}
 function relGera(f,sel){const D=relDados(sel);if(!D.R.length){toast(sel?'Os dias selecionados não têm dados para exportar':'Este mês ainda não tem dados para exportar');return}
  const hoje=new Date(),dh=`${String(hoje.getDate()).padStart(2,'0')}-${String(hoje.getMonth()+1).padStart(2,'0')}-${hoje.getFullYear()}`,pj=(D.pjs||[]).map(cfSlug).join('-e-').slice(0,50).replace(/-+$/,''),fn=`relatorio-jhd-${cfSlug(MES[mi])}-${dh}${pj?'-'+pj:''}${sel?'-selecionados':''}.${f}`,T=relTit();
