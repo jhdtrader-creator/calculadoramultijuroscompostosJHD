@@ -144,6 +144,7 @@ input[data-pk]{height:34px;cursor:pointer;caret-color:transparent;text-align:cen
 .ent{grid-template-columns:auto 1fr auto auto}@media(max-width:600px){.ent{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm act" "v act" "mod mod";gap:0 8px}.ent .nm{grid-area:nm}.ent .v{grid-area:v}.ent .act{grid-area:act}.mdc{grid-area:mod;flex-direction:row;justify-content:flex-end;gap:14px;margin-top:6px}}
 .chip .md{font-style:normal;font-weight:700;opacity:.85;font-size:10px}
 .mo{display:flex;flex-direction:column;font-size:10px;color:var(--mu);line-height:1.2;white-space:nowrap}.mdh{display:block;font-size:10px;opacity:.7;font-weight:600}
+.tc h1 .gb{color:var(--au);font-weight:800}.tc h1 .gs{display:block;margin-top:5px;font-size:clamp(8.5px,2.5vw,11px);font-weight:800;letter-spacing:.03em;line-height:1.25;color:var(--tx);opacity:.92}
 .tc h1{text-align:center;text-wrap:balance}@media(max-width:600px){.tc h1 .gt{display:block;font-size:clamp(12px,3.85vw,22px);line-height:1.25}}.mh{margin:0 0 8px;color:var(--tx);font-size:14px}
 .cfpg{color:var(--au)}.sgt{display:block;margin:10px 0 2px;color:var(--au)}.sgr:first-child .sgt{margin-top:0}.sgr .cfi:first-of-type{border-top:0}
 .rt{table-layout:auto}.rt th,.rt td{text-align:center;padding:5px 3px}.rt th{white-space:normal;line-height:1.15;vertical-align:middle;font-size:10.5px;letter-spacing:0}
@@ -173,7 +174,7 @@ const $=s=>document.querySelector(s);
 const APP='GESTOR INTELIGENTE DE LUCROS COM REVERSOR DE PERDAS - JHD PROBA-ACTION';
 const F=v=>isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 const VERSAO='7.0';
-const BUILD='04/12/2026 15:46';
+const BUILD='05/12/2026 19:04';
 const CP='ESTE MATERIAL CONTÉM DIREITOS AUTORAIS DE EDIÇÃO, LAYOUT, CRIAÇÃO E INTELECTUAL, FICA ASSIM PROIBIDA SUA REPRODUÇÃO TOTAL OU PARCIAL.<br>A proteção do direito autoral no Brasil está garantida pelo artigo 5º., parágrafos 27 e 28 da C.F., pelo Código Civil Brasileiro e pela Lei 9.610/98.';
 let S={m:{},calc:'',calcOpen:false,diaryOpen:false,divOpen:false,div:{v:'',n:'4',a:''},res:{},lg:{},per:'',sim:{c:20,p:3,d:365,x:[0,0,400,8,0,0,0,0]},dep:{d:{},s:{},n:''},cfg:{},theme:'dark'};
 try{const x=JSON.parse(localStorage.getItem('jhd')||'null');if(x)S=Object.assign(S,x)}catch(e){}
@@ -190,7 +191,7 @@ rec:{t:'RECUPERAÇÃO DE CAPITAL',p:95,c:600,e:1,lp:10,pj:3,two:0,rule:'1- ENTRE
 cons:{t:'BLINDADO + JUROS COMPOSTOS ( CONSERVADOR )',p:87,c:200,e:1,lp:5,pj:3,two:1,rule:''},
 agr:{t:'BLINDADO + JUROS COMPOSTOS ( AGRESSIVO )',p:92,c:1000,e:1,lp:3,pj:0,two:1,rule:''},
 int:{t:'BLINDADO + JUROS COMPOSTOS ( INTERMEDIÁRIO )',p:92,c:600,e:1,lp:3,pj:0,two:1,rule:''}};
-const NM={soros:'Soros',gale:'Soros Gale',mart:'Martingale',rec:'Recuperação de Capital',cons:'Blindado - Conservador',int:'Blindado - Intermediário',agr:'Blindado - Agressivo'};
+const NM={soros:'Soros',gale:'Soros Gale',mart:'Martingale',rec:'Recuperação de Capital',cons:'Conservador Blindado',int:'Intermediário Blindado',agr:'Agressivo Blindado'};
 const st=k=>S.m[k]||(S.m[k]={p:M[k].p,c:M[k].c,e:M[k].e,lp:M[k].lp,pj:M[k].pj,ops:[],diary:[{},{},{},{}]});
 const ord=n=>n+'º APORTE';
 /* sigla do aporte que gerou o lançamento (vale também para os já registrados, pois usa o nome guardado em cada um) */
@@ -284,7 +285,7 @@ const XCH='<button type="button" class="lkx" onclick="limpaChave()" aria-label="
 function banner(){const s=lstat();return s.s=='ok'&&s.left<=7?`<div class="warn"><span>⚠ Sua CHAVE DE API vence em ${s.left} ${s.left==1?'dia':'dias'} (${fd(L.lic.end)}).</span><button class="b-au b-s" onclick="renovar()">Renovar</button></div>`:''}
 let lastS='';setInterval(()=>{const s=lstat();const k=s.s+(s.left||'');lsave();if(k!==lastS&&lastS!==''){lastS=k;draw()}else lastS=k},30000);
 const tt=s=>s.replace(/ \( (.*) \)$/,' - $1');
-const gtit=(t,br)=>{const m=/^BLINDADO \+ JUROS COMPOSTOS \( (.*) \)$/.exec(t);if(m)return br?`GERENCIAMENTO MODO ${m[1]}<br>BLINDADO + JUROS COMPOSTOS`:`GERENCIAMENTO MODO ${m[1]} | BLINDADO + JUROS COMPOSTOS`;return t=='RECUPERAÇÃO DE CAPITAL'&&br?`GERENCIAMENTO<br>${t}`:`GERENCIAMENTO | ${t}`};
+const gtit=(t,br)=>{const m=/^BLINDADO \+ JUROS COMPOSTOS \( (.*) \)$/.exec(t);if(m){const SU={CONSERVADOR:'INDICADO PARA TRADERS INICIANTES COM CONSISTÊNCIA EM DESENVOLVIMENTO',INTERMEDIÁRIO:'INDICADO PARA TRADERS EXPERIENTES COM CONSISTÊNCIA MODERADA',AGRESSIVO:'INDICADO PARA TRADERS EXPERT COM ALTA CONSISTÊNCIA'}[m[1].trim()]||'';return br?`GERENCIAMENTO <b class="gb">${m[1]} BLINDADO</b>${SU?`<small class="gs">${SU}</small>`:''}`:`GERENCIAMENTO ${m[1]} BLINDADO`}return t=='RECUPERAÇÃO DE CAPITAL'&&br?`GERENCIAMENTO<br>${t}`:`GERENCIAMENTO | ${t}`};
 const XB=q=>`<button class="xb" title="Fechar o aplicativo" aria-label="Fechar o aplicativo" onclick="fechar(${q?1:0})">✕</button>`;
 const MC={soros:['#00d084','#032'],gale:['#2f6fc4','#fff'],mart:['#f0b93a','#1b1300'],rec:['#14b8c4','#032'],cons:['#5b5fc7','#fff'],int:['#f08a24','#1b0c00'],agr:['#d6333f','#fff']};
 const NX={resultados:'Relatório',simulador:'Simulador',depositos:'Depósitos e Saques'};
@@ -517,7 +518,7 @@ const MES=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO
 const RSEL=new Set();
 const NDT={N:'NÃO OPEREI',S:'SÁBADO',D:'DOMINGO',F:'FERIADO'};
 /* gerenciamentos que geraram o resultado do dia: os já arquivados (ga) e os que ainda têm lançamentos no painel */
-const SGN={soros:'Soros',gale:'Soros Gale',mart:'Martingale',rec:'Recuperação',cons:'Blindado Conservador',int:'Blindado Intermediário',agr:'Blindado Agressivo'};
+const SGN={soros:'Soros',gale:'Soros Gale',mart:'Martingale',rec:'Recuperação',cons:'Conservador Blindado',int:'Intermediário Blindado',agr:'Agressivo Blindado'};
 const relGer=(m,d)=>{const o=(S.res[m]||{})[d]||{},q=x=>x&&x.rd&&x.rd.m==m&&x.rd.d==d;return Object.keys(M).filter(k=>(o.ga&&o.ga[k])||(S.m[k]&&((S.m[k].ops||[]).some(q)||(S.m[k].aj||[]).some(q)))).map(k=>SGN[k])};
 const rv=(m,d)=>((S.res[m]||(S.res[m]={}))[d]||(S.res[m][d]={}));
 function rcalc(o){const c=+o.c||0,e=(+o.e||0)/100,w=+o.w||0,l=+o.l||0,t=w+l;return{a:c*e+c,i:c*e,o:t,sw:t?w/t:0,sl:t?l/t:0}}
@@ -541,7 +542,7 @@ function relApaga(sel){const m=mi,nd=new Date(2026,m+1,0).getDate(),dias=sel||Ar
  ask(`Confirma limpar ${sel?`os ${dias.length} ${dias.length==1?'dia selecionado':'dias selecionados'}`:'toda a planilha'} de ${MES[m].toLowerCase()}?${np?` Os ${np} lançamentos desses dias nos gerenciamentos também serão removidos e o capital atual será recalculado.`:''}`,()=>{
   Object.keys(S.m).forEach(k=>{const s=S.m[k];s.ops=(s.ops||[]).filter(o=>!(o.rd&&o.rd.m==m&&dias.includes(o.rd.d)));s.aj=(s.aj||[]).filter(o=>!(o.rd&&o.rd.m==m&&dias.includes(o.rd.d)))});
   if(S.res[m])dias.forEach(d=>delete S.res[m][d]);dias.forEach(d=>{if(S.lg)delete S.lg[m+'-'+d]});dias.forEach(d=>RSEL.delete(d));save();draw();toast('Planilha limpa ✓')})}
-function relExp(f){const n=RSEL.size;opcoes('pergunta',`O que você quer exportar do relatório de ${MES[mi].toLowerCase()} em ${f=='doc'?'.doc (Word)':'PDF'}?`,[['Exportar tudo (todos os dias com dados)','b-au',()=>relGera(f,null)],['Exportar '+rSelTxt().toLowerCase(),'b-au',()=>n?relGera(f,[...RSEL]):toast('Marque primeiro as caixinhas dos dias que deseja exportar')],['Cancelar','']])}
+function relExp(f){const n=RSEL.size;opcoes('pergunta',`O que você quer exportar do relatório de ${MES[mi].toLowerCase()} em ${f=='doc'?'.doc (Word)':f=='json'?'arquivo de dados (.json) para o mentor':'PDF'}?`,[['Exportar tudo (todos os dias com dados)','b-au',()=>relGera(f,null)],['Exportar '+rSelTxt().toLowerCase(),'b-au',()=>n?relGera(f,[...RSEL]):toast('Marque primeiro as caixinhas dos dias que deseja exportar')],['Cancelar','']])}
 /* ---------- exportar o relatório do mês em tabela organizada: .doc (Word) ou PDF ---------- */
 const RHD=['Data','Hora','Período','Gerenciamento','Capital inicial','% diária','Capital atual','Lucro líquido','Wins','Loss','Entradas','UTC','OTC','Wins %','Loss %','Pausa operacional'];
 function relDados(sel){const m=mi,days=new Date(2026,m+1,0).getDate(),R=[],PJS=new Set(),z=n=>String(n).padStart(2,'0');let W=0,L=0,LL=0,U=0,O=0;
@@ -558,6 +559,8 @@ const relTit=()=>['GESTOR INTELIGENTE DE LUCROS COM REVERSOR DE PERDAS - JHD PRO
 function relBaixa(fn,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Relatório exportado ✓')}
 function relGera(f,sel){const D=relDados(sel);if(!D.R.length){toast(sel?'Os dias selecionados não têm dados para exportar':'Este mês ainda não tem dados para exportar');return}
  const hoje=new Date(),dh=`${String(hoje.getDate()).padStart(2,'0')}-${String(hoje.getMonth()+1).padStart(2,'0')}-${hoje.getFullYear()}`,pj=(D.pjs||[]).map(cfSlug).join('-e-').slice(0,50).replace(/-+$/,''),fn=`relatorio-jhd-${cfSlug(MES[mi])}-${dh}${pj?'-'+pj:''}${sel?'-selecionados':''}.${f}`,T=relTit();
+ if(f=='json'){const days=new Date(2026,mi+1,0).getDate(),dias=[];for(let d=0;d<days;d++){const o=rv(mi,d),r=rcalc(o),c=+o.c||0,nd=o.nd||'';if(!(c>0||+o.w||+o.l||nd)||(sel&&!sel.includes(d)))continue;dias.push({d:d+1,ci:c,pct:+o.e||0,ca:+r.a.toFixed(2),lucro:+r.i.toFixed(2),w:+o.w||0,l:+o.l||0,U:+o.U||0,O:+o.O||0,nd,ger:relGer(mi,d),ops:lgDia(mi,d).map(x=>({h:x.h||'',per:x.per||perAuto(x.h),k:x.k,g:CN(x.k),l:x.l,t:x.t,v:+x.v||0,cb:+x.cb||0,ca:+x.ca||0,u:x.u||'',pn:x.pn||''}))})}
+  return relBaixa(fn,new Blob([JSON.stringify({app:'JHD-RELATORIO',v:1,aluno:L.lic?L.lic.n:'',g:L.lic?L.lic.g||'':'',ano:2026,mes:mi,emitido:Date.now(),dias})],{type:'application/json'}))}
  if(f=='doc'){const row=(c,t)=>`<tr class="${t?'t':c.op?'o':c.st?'s':'d'}">${c.map((x,j)=>`<td${j==7&&!t?` class="${String(x).replace('−','-').startsWith('-')?'n':'p'}"`:''}>${esc(x)}</td>`).join('')}</tr>`;
   const h=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(T[1])}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>@page{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.5cm}body{font-family:Arial,sans-serif;color:#0a1829}h1{font-size:13pt;margin:0 0 4px;text-align:center}h2{font-size:11pt;margin:0 0 4px;text-align:center}p{font-size:9pt;margin:0 0 10px;color:#4f6788;text-align:center}table{border-collapse:collapse;width:100%}th,td{border:1px solid #7f97b8;padding:3px 4px;font-size:8.5pt;text-align:center}th{background:#0f2238;color:#ffffff}tr.t td{font-weight:bold;background:#f3e3b5}tr.d td{background:#fbf3d9;font-weight:bold}tr.o td{font-size:7.5pt;color:#4f6788}tr.s td{background:#dfeafa;font-weight:bold;color:#0a2a5c}td.p{color:#008f5d}td.n{color:#d92b3d}</style></he${'ad'}><body><h1>${esc(T[0])}</h1><h2>${esc(T[1])}</h2><p>${esc(T[2])}</p><table><tr>${RHD.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${D.R.map(c=>row(c)).join('')}${row(D.tot,1)}</table></bo${'dy'}></html>`;
   return relBaixa(fn,new Blob(['﻿',h],{type:'application/msword'}))}
@@ -576,7 +579,7 @@ function relGera(f,sel){const D=relDados(sel);if(!D.R.length){toast(sel?'Os dias
  pg.forEach((c,i)=>{put(5+2*i,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+2*i} 0 R>>`);put(6+2*i,`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
  const n=4+2*pg.length,xr=o.length;o+=`xref\n0 ${n+1}\n0000000000 65535 f \n`+off.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${n+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
  relBaixa(fn,new Blob([Uint8Array.from(o,c=>c.charCodeAt(0)&255)],{type:'application/pdf'}))}
-const relBtns=()=>`<div class="cfa"><button class="b-au b-s" onclick="relExp('doc')">⬇ Exportar relatório (.doc)</button><button class="b-au b-s" onclick="relExp('pdf')">⬇ Exportar relatório (PDF)</button><button class="b-s" id="rcall" onclick="rcolTodos(true)">▴ Recolher todos os dias</button></div><small class="rule" style="display:block;margin-top:4px">Tabela organizada do mês selecionado, pronta para abrir no Word ou imprimir.</small>`;
+const relBtns=()=>`<div class="cfa"><button class="b-au b-s" onclick="relExp('doc')">⬇ Exportar relatório (.doc)</button><button class="b-au b-s" onclick="relExp('pdf')">⬇ Exportar relatório (PDF)</button><button class="b-au b-s" onclick="relExp('json')">⬇ Dados para o mentor (.json)</button><button class="b-s" id="rcall" onclick="rcolTodos(true)">▴ Recolher todos os dias</button></div><small class="rule" style="display:block;margin-top:4px">Tabela organizada do mês selecionado, pronta para abrir no Word ou imprimir. O arquivo .json é o que seu mentor carrega no Analisador de Relatórios.</small>`;
 function rf(d){const o=rv(mi,d),r=rcalc(o),q=$('#r'+d);if(!q)return;const x=(c,t)=>q.querySelector(c).innerHTML=t;x('.rg',relGer(mi,d).map(esc).join('<br>'));{const n=q.querySelector('.nds');n.value=o.nd||'';n.classList.toggle('on',!!o.nd);q.classList.toggle('nd',!!o.nd)}const tem=(+o.c||0)>0,v=(c,t)=>q.querySelector(c).value=t;v('.ra',tem?F(r.a):'');v('.ri',tem?F(r.i):'');q.querySelector('.ri').className='din ri '+(r.i<0?'neg':'pos');v('.ve',pct(o.e));x('.ro',`${r.o}${(o.U||o.O)?`<small class="mo"><span>UTC ${o.U||0}</span><span>OTC ${o.O||0}</span></small>`:''}`);x('.rw',F(r.sw*100)+'%');x('.rl',F(r.sl*100)+'%');{const key=mi+'-'+d,tem=lgDia(mi,d).length>0,on=!!RC()[key];x('.rb',`<div class="rbw"><div class="bar"><i style="width:${r.sw*100}%"></i></div>${tem?`<button type="button" class="rcb${on?' on':''}" data-k="${key}" title="${on?'Expandir':'Recolher'} planilha do dia" aria-label="${on?'Expandir':'Recolher'} planilha do dia" onclick="rcolSet('${key}',!RC()['${key}'])">${on?'▾':'▴'}</button>`:''}</div>`)}}
 function rs(d,f,v){const o=rv(mi,d);o[f]=v;if(f=='c'){if(String(v).trim())o.mc=1;else delete o.mc}save();rf(d);resumo()}
 const pct=v=>v===undefined||v===null||v===''?'':String(+(+v).toFixed(4));
