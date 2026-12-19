@@ -12,7 +12,7 @@ button.g{background:#16314f;color:#e8eef7;border:1px solid #2c5280}
 #ok{color:#5fd39a;min-height:20px;font-size:14px}
 </style></head><body><div class="c">
 <h1>O app mudou de endereço</h1>
-<p>O Gestor Inteligente de Lucros JHD PROBA-ACTION agora tem um endereço oficial novo.</p>
+<p>O Gestor Inteligente de Lucros JHD PROBA-ACTION agora tem um endereço oficial novo. Você será levado até ele em instantes.</p>
 <a class="b" id="ir" href="https://jhdtrader-creator.github.io/gestor-jhd-proba-action/" target="_blank" rel="noopener">Abrir o app novo</a>
 <button class="g" id="cp" type="button">Copiar endereço</button>
 <div id="ok"></div>
@@ -20,7 +20,7 @@ button.g{background:#16314f;color:#e8eef7;border:1px solid #2c5280}
 <ol class="s">
 <li>Se o botão não abrir, toque em <b>Copiar endereço</b>.</li>
 <li>Abra o <b>Chrome</b> (Android/computador) ou o <b>Safari</b> (iPhone) e cole no campo de endereço.</li>
-<li>No app novo, instale o ícone de novo e, se tiver backup, restaure-o. Depois pode apagar o ícone antigo.</li>
+<li>No app novo, <b>instale o ícone novo</b> (menu do navegador → Instalar app / Adicionar à tela inicial) e, se tiver backup, restaure-o. <b>Depois apague o ícone antigo</b>, para esta página não abrir mais.</li>
 </ol>
 </div>
 <script>
@@ -34,7 +34,6 @@ document.getElementById("cp").addEventListener("click",function(){
  function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById("url"));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");fim("Endereço copiado! Cole no navegador.")}catch(e){fim("Segure sobre o endereço e escolha Copiar.")}}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(NOVO).then(function(){fim("Endereço copiado! Cole no navegador.")},sel)}else sel();
 });
-var pwa=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches))||navigator.standalone;
-if(!pwa){setTimeout(function(){location.replace(NOVO+(location.hash||""))},2500)}
+setTimeout(function(){location.replace(NOVO+(location.hash||""))},1500);
 </script>
 </body></html>
